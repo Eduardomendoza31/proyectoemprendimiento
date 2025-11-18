@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>OneBot System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="view-login">
+    <div class="login-box">
+      <div class="login-logo">
+        <img src="img/logo redonde.png" alt="OneBot System">
+      </div>
+
+      <h1>Iniciar sesión</h1>
+
+      <form id="form-login">
+        <label>Correo
+          <input type="email" id="login-email" placeholder="admin@onebot.com" required>
+        </label>
+
+        <label>Contraseña
+          <input type="password" id="login-password" placeholder="123456" required>
+        </label>
+
+        <button type="submit">Ingresar</button>
+        <p id="login-error" class="error"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="view-app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2 class="sidebar-title">OneBot</h2>
+      <button data-section="dashboard" class="menu-item active">Dashboard</button>
+      <button data-section="pedidos" class="menu-item">Pedidos</button>
+      <button data-section="integraciones" class="menu-item">Integraciones</button>
+      <button data-section="novedades" class="menu-item">Gestión Novedades</button>
+      <button data-section="avance" class="menu-item">Avance Guías</button>
+      <button data-section="transportadoras" class="menu-item">Transportadoras</button>
+      <button data-section="chat" class="menu-item">Ob-chat</button>
+    </aside>
+
+    <!-- Contenido -->
+    <main class="content">
+
+      <!-- DASHBOARD -->
+      <section id="section-dashboard" class="section visible">
+        <h1>Dashboard</h1>
+        <p class="section-subtitle">
+          Resumen rápido de pedidos y guías según el movimiento de tu tienda.
+        </p>
+
+        <div class="cards-grid">
+          <div class="metric-card">
+            <span class="metric-label">Pedidos totales</span>
+            <span id="metric-total-pedidos" class="metric-value">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Pedidos nuevos</span>
+            <span id="metric-pedidos-nuevo" class="metric-value">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Pedidos confirmados</span>
+            <span id="metric-pedidos-confirmado" class="metric-value">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Pedidos enviados</span>
+            <span id="metric-pedidos-enviado" class="metric-value">0</span>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <div class="metric-card">
+            <span class="metric-label">Guías totales</span>
+            <span id="metric-total-guias" class="metric-value">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Guías en novedad</span>
+            <span id="metric-guias-novedad" class="metric-value">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PEDIDOS -->
+      <section id="section-pedidos" class="section">
+        <div class="section-header">
+          <h1>Pedidos</h1>
+          <button id="btn-nuevo-pedido" class="btn-primary">+ Nuevo Pedido</button>
+        </div>
+        <p class="section-subtitle">Crea, gestiona y actualiza pedidos de clientes.</p>
+
+        <!-- Filtros -->
+        <div class="filters-panel">
+          <div class="filters-row">
+            <select id="filtro-estado-pedido">
+              <option value="">Estado pedido (todos)</option>
+              <option value="nuevo">Nuevo</option>
+              <option value="confirmado">Confirmado</option>
+              <option value="enviado">Enviado</option>
+            </select>
+
+            <input type="text" id="filtro-nombre" placeholder="Nombre cliente" />
+            <input type="text" id="filtro-telefono" placeholder="Teléfono cliente" />
+
+            <!-- NUEVOS FILTROS -->
+            <input type="text" id="filtro-numero-guia" placeholder="# Guía" />
+
+            <select id="filtro-con-guia">
+              <option value="">Guía (todos)</option>
+              <option value="con">Con guía</option>
+              <option value="sin">Sin guía</option>
+            </select>
+
+            <button id="btn-aplicar-filtros" class="btn-secondary btn-small">Filtrar</button>
+            <button id="btn-limpiar-filtros" class="btn-secondary btn-small">Limpiar</button>
+          </div>
+
+          <div class="actions-row">
+            <button id="btn-generar-guias" class="btn-secondary btn-small">
+              Generar guías
+            </button>
+          </div>
+        </div>
+
+        <!-- MODAL: formulario crear/editar pedido -->
+        <div id="pedido-form-wrapper" class="modal-overlay hidden">
+          <div class="modal-card">
+            <h3 id="pedido-form-title">Nuevo pedido</h3>
+            <form id="form-pedido">
+              <input type="hidden" id="pedido-id" />
+
+              <div class="form-row">
+                <label>Nombre cliente
+                  <input type="text" id="pedido-nombre" required />
+                </label>
+                <label>Teléfono cliente
+                  <input type="text" id="pedido-telefono" required />
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>Provincia
+                  <select id="pedido-provincia" required></select>
+                </label>
+                <label>Ciudad
+                  <select id="pedido-ciudad" required></select>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>Producto
+                  <input type="text" id="pedido-producto" required />
+                </label>
+                <label>Total (USD)
+                  <input type="number" id="pedido-total" step="0.01" required />
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>Estado pedido
+                  <select id="pedido-estado">
+                    <option value="nuevo">Nuevo</option>
+                    <option value="confirmado">Confirmado</option>
+                    <option value="enviado">Enviado</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">Guardar</button>
+                <button type="button" id="btn-cancelar-pedido" class="btn-secondary">Cancelar</button>
+              </div>
+              <p id="pedido-form-mensaje" class="info-text"></p>
+            </form>
+          </div>
+        </div>
+
+        <!-- MODAL: GENERAR GUÍAS -->
+        <div id="guias-modal" class="modal-overlay hidden">
+          <div class="modal-card">
+            <h3>Generar guías</h3>
+            <p class="info-text">
+              Se generarán guías para todos los pedidos <strong>confirmados</strong> y
+              <strong>sin guía</strong> que aparecen en la tabla.
+            </p>
+
+            <div id="lista-transportadoras" class="carrier-list">
+              <!-- Se llena por JS -->
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btn-confirmar-guias" class="btn-primary">Generar guías</button>
+              <button type="button" id="btn-cancelar-guias" class="btn-secondary">Cancelar</button>
+            </div>
+            <p id="guias-mensaje" class="info-text"></p>
+          </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="table-wrapper">
+          <table class="table" id="tabla-pedidos">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Teléfono</th>
+                <th>Producto</th>
+                <th>Total</th>
+                <th>Estado pedido</th>
+                <th># Guía</th>
+                <th>Estado guía</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+     <!-- Integraciones -->
+<section id="section-integraciones" class="section">
+  <h1>Integraciones</h1>
+  <p class="section-subtitle">
+    Conecta OneBot System con tus plataformas favoritas para automatizar pedidos y comunicación.
+  </p>
+
+  <div class="integrations-grid">
+    <!-- Shopify -->
+    <div class="integration-card">
+      <div class="integration-logo">
+        <!-- Cambia la ruta de la imagen según el nombre de tu archivo -->
+        <img src="img/shopify.png" alt="Shopify">
+      </div>
+      <h3>Shopify</h3>
+      <a href="https://www.shopify.com" target="_blank" class="integration-link">
+        Ir al sitio oficial
+      </a>
+    </div>
+
+    <!-- WooCommerce -->
+    <div class="integration-card">
+      <div class="integration-logo">
+        <img src="img/Woocommerce.png" alt="WooCommerce">
+      </div>
+      <h3>WooCommerce</h3>
+      <a href="https://woocommerce.com" target="_blank" class="integration-link">
+        Ir al sitio oficial
+      </a>
+    </div>
+
+    <!-- WhatsForms -->
+    <div class="integration-card">
+      <div class="integration-logo">
+        <img src="img/Whatsform.png" alt="WhatsForms">
+      </div>
+      <h3>WhatsForms</h3>
+      <a href="https://whatsform.com" target="_blank" class="integration-link">
+        Ir al sitio oficial
+      </a>
+    </div>
+  </div>
+</section>
+
+
+      <!-- Gestión de Novedades -->
+     <!-- Gestión de Novedades -->
+<section id="section-novedades" class="section">
+  <div class="section-header">
+    <h1>Gestión de Novedades</h1>
+  </div>
+  <p class="section-subtitle">
+    Aquí se muestran solo las guías que están en novedad para gestionarlas con el cliente.
+  </p>
+
+  <!-- Filtros de novedades -->
+  <div class="filters-panel">
+    <div class="filters-row">
+      <!-- Transportadora -->
+      <select id="filtro-nov-transportadora">
+        <option value="">Todas las transportadoras</option>
+        <!-- Las opciones reales las cargaremos desde el backend -->
+      </select>
+
+      <!-- Rango de fechas de novedad -->
+      <label>
+        Desde
+        <input type="date" id="filtro-nov-desde" />
+      </label>
+
+      <label>
+        Hasta
+        <input type="date" id="filtro-nov-hasta" />
+      </label>
+
+      <button id="btn-nov-aplicar" class="btn-secondary btn-small">Filtrar</button>
+      <button id="btn-nov-limpiar" class="btn-secondary btn-small">Limpiar</button>
+    </div>
+  </div>
+
+  <!-- Tabla de guías en novedad -->
+  <div class="table-wrapper">
+    <table class="table" id="tabla-novedades">
+      <thead>
+        <tr>
+          <th># Guía</th>
+          <th>Cliente</th>
+          <th>Teléfono</th>
+          <th>Transportadora</th>
+          <th>Estado novedad</th>
+          <th>Motivo novedad</th>
+          <th>Fecha novedad</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Aquí se cargan las filas desde app.js -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal de chat con el cliente por novedad -->
+  <div id="novedad-chat-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-chat">
+      <h3>Contacto con el cliente</h3>
+      <p id="novedad-chat-info" class="info-text">
+        <!-- Aquí pondremos algo tipo:
+             Guía X para Cliente Y - Transportadora Z -->
+      </p>
+
+      <!-- Mensajes del chat -->
+      <div id="novedad-chat-mensajes" class="chat-mensajes">
+        <!-- Burbujas del chat (bot / cliente) se agregan por JS -->
+      </div>
+
+      <!-- Input para escribir al cliente -->
+      <div class="chat-input-row">
+        <input
+          type="text"
+          id="novedad-chat-input"
+          placeholder="Escribe un mensaje al cliente..."
+        />
+        <button id="novedad-chat-enviar" class="btn-primary">Enviar</button>
+        <button id="novedad-chat-cerrar" class="btn-secondary">Cerrar</button>
+      </div>
+
+      <p id="novedad-chat-estado" class="info-text">
+        <!-- Aquí mostraremos el estado: Solucionada / Sin respuesta / Rechazada -->
+      </p>
+    </div>
+  </div>
+</section>
+
+      <!-- Avance de Guías -->
+<section id="section-avance" class="section">
+  <div class="section-header">
+    <h1>Avance de guías</h1>
+  </div>
+
+  <p class="section-subtitle">
+    Revisa el estado de las guías generadas y actualiza su avance o registra novedades.
+  </p>
+
+  <!-- Filtros -->
+  <div class="filters-panel">
+    <div class="filters-row">
+      <!-- Filtro por transportadora -->
+      <select id="avance-filtro-transportadora">
+        <option value="">Todas las transportadoras</option>
+        <!-- Se llenará desde JS con /api/transportadoras -->
+      </select>
+
+      <!-- Filtro por estado de guía -->
+      <select id="avance-filtro-estado">
+        <option value="">Todos los estados</option>
+        <option value="generada">Generada</option>
+        <option value="empacado">Empacado</option>
+        <option value="enviada">Enviada</option>
+        <option value="en ciudad destino">En ciudad destino</option>
+        <option value="novedad">En novedad</option>
+      </select>
+
+      <!-- Fechas de registro / actualización -->
+      <input type="date" id="avance-fecha-desde" />
+      <input type="date" id="avance-fecha-hasta" />
+
+      <button id="avance-btn-aplicar" class="btn-secondary btn-small">Filtrar</button>
+      <button id="avance-btn-limpiar" class="btn-secondary btn-small">Limpiar</button>
+    </div>
+  </div>
+
+  <!-- Tabla de guías -->
+  <div class="table-wrapper">
+    <table class="table" id="tabla-avance-guias">
+      <thead>
+        <tr>
+          <th># Guía</th>
+          <th>Cliente</th>
+          <th>Teléfono</th>
+          <th>Transportadora</th>
+          <th>Estado guía</th>
+          <th>Novedad</th>
+          <th>Última actualización</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Filas generadas por JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MODAL: Registrar novedad -->
+  <div id="modal-novedad" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Registrar novedad en la guía</h3>
+      <p class="section-subtitle">
+        Indica el motivo de la novedad y agrega un detalle opcional para que quede registrado.
+      </p>
+
+      <form id="form-novedad">
+        <!-- Guardamos aquí el id de la guía seleccionada -->
+        <input type="hidden" id="novedad-guia-id" />
+
+        <div class="form-row">
+          <label>Motivo de novedad
+            <select id="novedad-motivo" required>
+              <option value="">Seleccione un motivo</option>
+              <option value="No se encuentra en lugar de entrega">No se encuentra en lugar de entrega</option>
+              <option value="Número incorrecto">Número incorrecto</option>
+              <option value="No contesta llamadas ni WhatsApp">No contesta llamadas ni WhatsApp</option>
+              <option value="Ya no desea el producto">Ya no desea el producto</option>
+              <option value="No tiene el valor a pagar">No tiene el valor a pagar</option>
+              <option value="Otro">Otro (especificar)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>Detalle adicional (opcional)
+            <textarea
+              id="novedad-detalle"
+              rows="3"
+              style="resize: vertical; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #020617; color: #e5e7eb;"
+              placeholder="Ejemplo: Cliente pidió reprogramar para mañana en la tarde."
+            ></textarea>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Guardar novedad</button>
+          <button type="button" id="btn-cancelar-novedad" class="btn-secondary">Cancelar</button>
+        </div>
+
+        <p id="novedad-mensaje" class="info-text"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+  <!-- Transportadoras -->
+<section id="section-transportadoras" class="section">
+  <div class="section-header">
+    <h1>Transportadoras</h1>
+    <button id="btn-nueva-transportadora" class="btn-primary">
+      + Nueva transportadora
+    </button>
+  </div>
+
+  <p class="section-subtitle">
+    Administra las transportadoras con las que trabaja tu tienda y su rendimiento.
+  </p>
+
+  <!-- Tabla de transportadoras -->
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Logo</th>
+          <th>Nombre</th>
+          <th>Secuencial inicial</th>
+          <th>% efectividad</th>
+          <th>Prefijo guía</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-transportadoras-body">
+        <!-- Aquí se llenará desde app.js -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MODAL: formulario para crear transportadora -->
+  <div id="transportadora-form-wrapper" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3 id="transportadora-form-title">Nueva transportadora</h3>
+
+      <form id="form-transportadora">
+        <div class="form-row">
+          <label>Nombre transportadora
+            <input type="text" id="transp-nombre" required />
+          </label>
+          <label>Secuencial inicial de guías
+            <input type="number" id="transp-secuencial" min="1" value="1" required />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>% efectividad (solo informativo)
+            <input
+              type="number"
+              id="transp-efectividad"
+              min="0"
+              max="100"
+              step="1"
+              placeholder="80"
+              required
+            />
+          </label>
+          <label>Logo (URL por ahora)
+            <input
+              type="text"
+              id="transp-logo-url"
+              placeholder="https://tudominio.com/logo.png"
+            />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Guardar</button>
+          <button type="button" id="btn-cancelar-transportadora" class="btn-secondary">
+            Cancelar
+          </button>
+        </div>
+
+        <p id="transportadora-form-mensaje" class="info-text"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+
+      <!-- Ob-chat -->
+      <section id="section-chat" class="section">
+        <h1>Ob-chat</h1>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
